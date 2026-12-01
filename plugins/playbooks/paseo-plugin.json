@@ -1,0 +1,18 @@
+{
+  "id": "playbooks",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.16.0"
+  },
+  "name": "Playbooks",
+  "build": [
+    [
+      "npm",
+      "ci",
+      "--omit=dev",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ]
+}

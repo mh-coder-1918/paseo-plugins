@@ -1,0 +1,55 @@
+# A playbook the Playbooks panel opens: Paseo shows it as steps, edits it in place, and runs it.
+playbook: 1
+title: Ship a Paseo plugin change
+summary: Take a change to a plugin in this repository from branch to running on the daemon.
+when: A plugin under plugins/ has a change ready to go out.
+inputs:
+  - name: plugin
+    description: Folder name under plugins/, for example pdf-viewer.
+  - name: change
+    description: One line on what changed and why.
+steps:
+  - id: branch
+    title: Work on a branch
+    kind: script
+    run: git switch -c <plugin>-<short-change>
+    done_when: The working tree is on a new branch off an up-to-date main.
+  - id: typecheck
+    title: Typecheck the plugin
+    kind: script
+    run: cd plugins/<plugin> && npm run typecheck
+    done_when: tsc exits 0.
+    needs: [branch]
+  - id: mobile-audit
+    title: Check the client works on mobile
+    kind: check
+    run: rg -n "document\.|window\.|localStorage|navigator\.|<[a-z]+[ >]|className=|onClick=" plugins/<plugin>/client/
+    detail: A hit outside client/web.ts is a bug. Text colours come from theme.colors.
+    done_when: No hits outside client/web.ts.
+    needs: [branch]
+  - id: try-local
+    title: Try it from the local checkout
+    kind: script
+    run: paseo plugin install $PWD/plugins/<plugin> --id <plugin>-dev
+    detail: |
+      Exercise the change in the app on a wide window and a compact one, in a dark and a light theme.
+      Remove the dev copy afterwards with paseo plugin remove <plugin>-dev.
+    done_when: The changed behaviour works, and paseo plugin ls shows the dev copy running.
+    needs: [typecheck, mobile-audit]
+  - id: pr
+    title: Open the pull request
+    kind: agent
+    detail: Commit, push and open a PR describing the change. Update the plugin's OVERVIEW.md when what it does changed.
+    done_when: The PR is open and its description says how the change was tested.
+    needs: [try-local]
+  - id: update
+    title: Update the installed plugin after merge
+    kind: manual
+    run: paseo plugin update <plugin> --yes
+    done_when: paseo plugin ls shows the merged revision running.
+    needs: [pr]
+guardrails:
+  - Never restart the Paseo daemon to load a change; reload or update the plugin.
+  - No personal or client data in this repository; it is public.
+outputs:
+  - A merged PR and the plugin running at that revision.

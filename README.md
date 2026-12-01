@@ -8,6 +8,7 @@
 | [`active-projects`](plugins/active-projects/OVERVIEW.md) | A sidebar view that lists only projects with open chats or agents, across all hosts | Paseo 0.16+ on the daemon and the app |
 | [`prompt-buttons`](plugins/prompt-buttons/OVERVIEW.md) | Your own composer pills: label, icon and prompt each, for every chat or only chosen projects | Paseo 0.13+ on the daemon and the app |
 | [`scheduled-send`](plugins/scheduled-send/OVERVIEW.md) | A **Send later** pill that sends a chat message at a chosen time, from the daemon, so it goes out while your computer sleeps | Paseo 0.15+ on the daemon and the app |
+| [`playbooks`](plugins/playbooks/OVERVIEW.md) | Shows a `playbook: 1` YAML file as steps you can read, edit in place and run in a new agent | Paseo 0.16+ on the daemon and the app |
 
 ## Install on a machine (VPS or other computer)
 
