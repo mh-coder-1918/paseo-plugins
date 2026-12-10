@@ -100,36 +100,36 @@ async function codexEntry(api: PaseoApi): Promise<ProviderEntry | null> {
   return usableCodex(entries);
 }
 
+const PICK_ANOTHER = "Choose where Codex runs under Settings → Plugins → Chat summary.";
+
 /**
- * Codex on the chat's own host when it has it; otherwise the first other online host that has
- * Codex, with the helper placed in one of that host's workspaces. The helper only reads the
- * transcript in its prompt, so which workspace it sits in does not matter.
+ * Codex on the host chosen in this installation's settings: the chat's own host when none is
+ * chosen. There is deliberately no fallback, so a chat never goes to a host nobody picked.
+ * On another host the helper sits in one of that host's workspaces; it only reads the
+ * transcript in its prompt, so which workspace does not matter.
  */
 async function findCodex(
   paseo: PaseoApi,
   own: { id: string; label: string },
   workspaceId: string,
   hosts: readonly PluginHostSummary[],
+  chosenServerId: string,
 ): Promise<CodexTarget> {
-  const local = await codexEntry(paseo);
-  if (local) return targetFor(local, paseo, own.label, workspaceId);
-
-  for (const host of hosts) {
-    if (host.serverId === own.id || host.status !== "online") continue;
-    try {
-      const api = getPaseoClient(host.serverId);
-      const entry = await codexEntry(api);
-      if (!entry) continue;
-      const { entries } = await api.workspaces.list({ page: { limit: 1 } });
-      const workspace = entries[0];
-      if (workspace) return targetFor(entry, api, host.label, workspace.id);
-    } catch (error) {
-      console.error(`chat-summary: checking ${host.label} for Codex failed`, error);
-    }
+  if (!chosenServerId || chosenServerId === own.id) {
+    const entry = await codexEntry(paseo);
+    if (!entry) throw new Error(`Codex is not set up on ${own.label}. ${PICK_ANOTHER}`);
+    return targetFor(entry, paseo, own.label, workspaceId);
   }
-  throw new Error(
-    `Codex is not available on ${own.label} or on any other connected host. Set it up in Settings → Providers on one of them.`,
-  );
+
+  const host = hosts.find((candidate) => candidate.serverId === chosenServerId);
+  if (!host) throw new Error(`The host chosen for Codex is no longer in the app. ${PICK_ANOTHER}`);
+  if (host.status !== "online") throw new Error(`${host.label} is not connected, so Codex cannot run there.`);
+  const api = getPaseoClient(host.serverId);
+  const entry = await codexEntry(api);
+  if (!entry) throw new Error(`Codex is not set up on ${host.label}. ${PICK_ANOTHER}`);
+  const workspace = (await api.workspaces.list({ page: { limit: 1 } })).entries[0];
+  if (!workspace) throw new Error(`${host.label} has no workspace to run the Codex helper in.`);
+  return targetFor(entry, api, host.label, workspace.id);
 }
 
 async function runCodex(target: CodexTarget, transcript: string): Promise<string> {
@@ -188,6 +188,8 @@ export function createSummaryStore(paseo: PaseoApi) {
       workspaceId: string;
       host: { id: string; label: string };
       hosts: readonly PluginHostSummary[];
+      /** From the "Codex runs on" setting; empty for the chat's own host. */
+      codexServerId: string;
     }): Promise<void> {
       const { agentId } = input;
       if (states.get(agentId)?.running) return;
@@ -196,7 +198,7 @@ export function createSummaryStore(paseo: PaseoApi) {
         const transcript = await readTranscript(paseo, agentId);
         if (transcript.messages === 0) throw new Error("This chat has no messages yet.");
         set(agentId, { running: "Finding Codex…" });
-        const target = await findCodex(paseo, input.host, input.workspaceId, input.hosts);
+        const target = await findCodex(paseo, input.host, input.workspaceId, input.hosts, input.codexServerId);
         set(agentId, { running: `Codex is summarising on ${target.hostLabel}…` });
         const text = await runCodex(target, transcript.text);
         set(agentId, {

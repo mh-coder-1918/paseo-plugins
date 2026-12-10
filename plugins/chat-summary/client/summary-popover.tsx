@@ -2,11 +2,13 @@ import {
   type PluginButtonContentProps,
   useAgent,
   useHosts,
+  useSettings,
   useWorkspaceLayout,
 } from "@getpaseo/plugin/client";
 import { copyText, Markdown, ScrollView, useToast } from "@getpaseo/plugin/client/ui";
 import { type ComponentType, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { codexHostSettings } from "../shared/settings";
 import type { SummaryState, SummaryStore } from "./summariser";
 
 type Palette = PluginButtonContentProps["theme"]["colors"];
@@ -89,6 +91,7 @@ export function createSummaryPopover(store: SummaryStore): ComponentType<PluginB
     const palette = theme.colors;
     const toast = useToast();
     const hosts = useHosts();
+    const settings = useSettings(codexHostSettings);
     const agentId = useChatOnScreen(workspaceId);
     const title = useAgent(agentId ?? "", (agent) => agent.title);
     const lastActivityAt = useAgent(agentId ?? "", (agent) => agent.lastActivityAt);
@@ -100,8 +103,8 @@ export function createSummaryPopover(store: SummaryStore): ComponentType<PluginB
       summary !== null && lastActivityAt !== null && Date.parse(lastActivityAt) > summary.at + 5_000;
 
     const summarise = () => {
-      if (!agentId) return;
-      void store.summarise({ agentId, workspaceId, host, hosts });
+      if (!agentId || settings.status !== "ready") return;
+      void store.summarise({ agentId, workspaceId, host, hosts, codexServerId: settings.values.serverId });
     };
     const copy = async () => {
       if (!summary) return;
@@ -142,6 +145,11 @@ export function createSummaryPopover(store: SummaryStore): ComponentType<PluginB
               <Text style={muted}>{running}</Text>
             </View>
           ) : null}
+          {settings.status === "invalid" || settings.status === "error" ? (
+            <Text selectable style={{ color: palette.statusDanger, fontSize: 12 }}>
+              {`Could not read the "Codex runs on" setting: ${String(settings.error)}`}
+            </Text>
+          ) : null}
           {state?.error ? (
             <Text selectable style={{ color: palette.statusDanger, fontSize: 12 }}>
               {state.error}
@@ -170,7 +178,7 @@ export function createSummaryPopover(store: SummaryStore): ComponentType<PluginB
               label={summary ? "Summarise again" : "Summarise"}
               palette={palette}
               primary
-              disabled={!agentId || running !== null}
+              disabled={!agentId || running !== null || settings.status !== "ready"}
               onPress={summarise}
             />
           </View>

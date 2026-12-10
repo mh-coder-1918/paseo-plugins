@@ -10,7 +10,9 @@ Only your messages and the assistant's replies are sent, plus the assistant's la
 
 ## Codex
 
-Codex must be set up as a provider on the chat's host or on another host the app is connected to. The plugin uses the chat's own host when it has Codex. Otherwise it uses the first other online host that has Codex, and places the helper in one of that host's workspaces.
+By default each chat is summarised by Codex on the chat's own host. To use another host instead, open **Settings → Plugins → Chat summary** on that host and pick one under **Codex runs on**. Use this, for example, to have your laptop summarise the chats of a server that has no Codex.
+
+Chats are only ever sent to the chosen host. If that host is offline or has no Codex, the summary fails with a message and nothing is sent anywhere else. On another host, the helper is placed in one of that host's workspaces.
 
 It picks the fast GPT-6-Luna model when the host offers it, else the host's default Codex model. It also picks the lowest reasoning effort the model offers.
 

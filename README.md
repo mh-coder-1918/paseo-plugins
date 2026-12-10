@@ -8,7 +8,7 @@
 | [`active-projects`](plugins/active-projects/OVERVIEW.md) | A sidebar view that lists only projects with open chats or agents, across all hosts | Paseo 0.16+ on the daemon and the app |
 | [`prompt-buttons`](plugins/prompt-buttons/OVERVIEW.md) | Your own composer pills: label, icon and prompt each, for every chat or only chosen projects | Paseo 0.13+ on the daemon and the app |
 | [`scheduled-send`](plugins/scheduled-send/OVERVIEW.md) | A **Send later** pill that sends a chat message at a chosen time, from the daemon, so it goes out while your computer sleeps | Paseo 0.15+ on the daemon and the app |
-| [`chat-summary`](plugins/chat-summary/OVERVIEW.md) | A header button that opens a small window and, only when you press **Summarise**, has Codex summarise the chat on screen: goal, done, open, next | Paseo 0.19+ on the daemon and the app; Codex on at least one connected host |
+| [`chat-summary`](plugins/chat-summary/OVERVIEW.md) | A header button that opens a small window and, only when you press **Summarise**, has Codex summarise the chat on screen: goal, done, open, next | Paseo 0.19+ on the daemon and the app; Codex on the chat's host or a host you choose |
 
 ## Install on a machine (VPS or other computer)
 
@@ -101,7 +101,7 @@ To add a plugin, run `paseo plugin init "$PWD/plugins/<name>"` and add it to the
 
 - `pdf-viewer` also has **PDF viewer** and **PDFs** tabs from before Paseo 0.13. They draw pages with macOS PDFKit, so they only work when the daemon runs on macOS. Clicking PDFs in **Files** works on any system.
 - `active-projects` runs only in the app and lists projects from every host the app is connected to, so installing it on one daemon should be enough while the app is connected to that daemon. It is a sidebar view, so it replaces the Workspaces list once you choose it in Settings → Appearance → Sidebar view. Install it on one daemon only, or the view may be listed once per daemon.
-- `chat-summary` runs only in the app. Install it on every daemon whose chats you want to summarise: each installation adds its button to that daemon's workspaces. Codex can be on a different host from the chat.
+- `chat-summary` runs only in the app. Install it on every daemon whose chats you want to summarise: each installation adds its button to that daemon's workspaces. By default Codex runs on the chat's own host; to use another host, pick it under Settings → Plugins → Chat summary for that daemon. There is no automatic fallback to other hosts.
 - `scheduled-send` sends from the daemon that runs the chat. Install it on every daemon whose chats you want to schedule; for messages to go out while your laptop sleeps, the chat must run on a machine that stays on.
 
 ## License
