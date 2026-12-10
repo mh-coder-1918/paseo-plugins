@@ -20,21 +20,17 @@ const SYSTEM_PROMPT = [
 ].join(" ");
 
 function buildPrompt(transcript: string): string {
-  return `Summarise the chat below. Write in English, in Markdown, under 250 words, using exactly these sections and leaving out a section that would be empty:
+  return `Summarise the chat below for someone who has 10 seconds to read it. Write in English, in Markdown, 80 words at most in total, using exactly these sections and leaving out a section that would be empty:
 
-## Goal
-One or two sentences: what the user is trying to achieve.
+**Goal:** one short sentence.
 
-## Done
-Bullets: what has been completed or settled so far.
+**Done:** up to 3 bullets, the most important only.
 
-## Open
-Bullets: what is unfinished, failed, waiting on the user, or was proposed but not yet agreed. Include questions the assistant asked that the user has not answered.
+**Open:** up to 3 bullets: what is unfinished, failed, or waiting on the user's answer.
 
-## Next
-One line: the most useful next thing the user could ask for.
+**Next:** one short sentence.
 
-Be concrete (file names, commands, decisions). Do not invent anything the transcript does not say.
+Each bullet is a fragment of 12 words or fewer. Skip background, explanations, and anything minor. Do not invent anything the transcript does not say.
 
 <transcript>
 ${transcript}
