@@ -3,7 +3,7 @@ import { ARCHIVE_YES } from "../shared/settings";
 
 type PaseoApi = PluginHandlerContext["paseo"];
 
-// A chat armed but never started (the send failed, the app closed mid-press) is forgotten after this.
+// How long after the press a chat keeps watching for ARCHIVE: yes, also covering presses whose send failed.
 const ARM_TTL_MS = 6 * 60 * 60 * 1000;
 
 interface Armed {
@@ -37,7 +37,8 @@ async function lastReply(paseo: PaseoApi, agentId: string, turnId: string | null
 }
 
 /**
- * Archives a chat once it has answered an "archive when done" button and said it is safe to.
+ * Archives a chat once, after an "archive when done" button press, a reply ends with ARCHIVE: yes.
+ * The reply to the press is checked first, then every later turn until the arm expires.
  * Runs on the daemon, so it works with the app closed.
  */
 export function createAutoArchive() {
@@ -54,8 +55,9 @@ export function createAutoArchive() {
       armed.set(agentId, { armedAt: Date.now(), turnId: null, started: false });
     },
 
-    /** The first turn to start after arming is the one answering the button. */
+    /** The next turn to start while armed is the one checked for ARCHIVE: yes. */
     turnStarted(agentId: string, turnId: string | null) {
+      prune();
       const entry = armed.get(agentId);
       if (!entry || entry.started) return;
       entry.started = true;
@@ -72,11 +74,15 @@ export function createAutoArchive() {
       // A turn that was already running when the button was pressed ends first; it is not ours.
       if (!entry || !entry.started) return;
       if (entry.turnId !== null && turnId !== null && entry.turnId !== turnId) return;
-      armed.delete(agentId);
+      // Keep watching: a reply ending ARCHIVE: no often leads to a follow-up that lands everything
+      // and then says ARCHIVE: yes. That later turn archives the chat too, until the arm expires.
+      entry.started = false;
+      entry.turnId = null;
       if (outcome.kind !== "completed") return;
       try {
         const reply = await lastReply(paseo, agentId, turnId);
         if (reply === null || !endsWithArchiveYes(reply)) return;
+        armed.delete(agentId);
         await paseo.agents.ref(agentId).archive();
       } catch (error) {
         console.error(`prompt-buttons: archiving ${agentId} after it finished failed`, error);
