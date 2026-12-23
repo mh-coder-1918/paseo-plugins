@@ -37,6 +37,20 @@ async function lastReply(paseo: PaseoApi, agentId: string, turnId: string | null
 }
 
 /**
+ * Archives the workspace once its last chat is archived, so the sidebar entry goes too.
+ * A workspace that still holds an open chat (another tab, a background helper) is left alone.
+ */
+async function archiveWorkspaceIfEmpty(paseo: PaseoApi, workspaceId: string): Promise<void> {
+  let cursor: string | undefined;
+  do {
+    const page = await paseo.agents.list({ includeBackground: true, page: { limit: 200, cursor } });
+    if (page.entries.some((entry) => entry.agent.workspaceId === workspaceId && !entry.agent.archivedAt)) return;
+    cursor = page.pageInfo.hasMore ? (page.pageInfo.nextCursor ?? undefined) : undefined;
+  } while (cursor);
+  await paseo.workspaces.archive(workspaceId);
+}
+
+/**
  * Archives a chat once, after an "archive when done" button press, a reply ends with ARCHIVE: yes.
  * The reply to the press is checked first, then every later turn until the arm expires.
  * Runs on the daemon, so it works with the app closed.
@@ -83,7 +97,11 @@ export function createAutoArchive() {
         const reply = await lastReply(paseo, agentId, turnId);
         if (reply === null || !endsWithArchiveYes(reply)) return;
         armed.delete(agentId);
-        await paseo.agents.ref(agentId).archive();
+        const agent = paseo.agents.ref(agentId);
+        await agent.refresh();
+        const workspaceId = agent.workspaceId;
+        await agent.archive();
+        if (workspaceId !== null) await archiveWorkspaceIfEmpty(paseo, workspaceId);
       } catch (error) {
         console.error(`prompt-buttons: archiving ${agentId} after it finished failed`, error);
       }
