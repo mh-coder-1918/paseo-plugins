@@ -4,7 +4,7 @@ Edit them under **Settings → Prompt buttons**. A button can appear in every ch
 
 The icon picker searches every Lucide icon Paseo can draw, plus a chequered flag drawn by the plugin. Buttons are stored per host, so each machine keeps its own set, and the shipped default is a **Finish** button that asks the chat to commit, push, merge and summarise.
 
-A button can also **archive the chat when it is done** (on for Finish). The daemon watches the turn the button starts and archives the chat only if the reply ends with the line `ARCHIVE: yes`. A blocker, an open question, a failed or stopped turn, or any other last line keeps the chat open. This runs on the daemon, so it works with the app closed.
+A button can also **archive the chat when it is done** (on for Finish). The daemon watches the turn the button starts and archives the chat only if the reply ends with the line `ARCHIVE: yes`. A blocker, an open question, a failed or stopped turn, or any other last line keeps the chat open, but the chat stays armed: any later reply within 6 hours of the press that ends with `ARCHIVE: yes` (say, after you answer the open question) archives it then. This runs on the daemon, so it works with the app closed.
 
 Saving updates the pills straight away in the app you saved from. A save made in another app or on another device is picked up the next time that app loads the plugin.
 
