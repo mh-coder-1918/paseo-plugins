@@ -1,5 +1,5 @@
 import type { PluginButtonRegistration, PluginClientContext } from "@getpaseo/plugin/client";
-import { type PromptButton, promptButtonsRpc, promptButtonsSettings } from "../shared/settings";
+import { armArchiveRpc, type PromptButton, promptButtonsRpc, promptButtonsSettings } from "../shared/settings";
 import { resolveIcon } from "./icons";
 import { onButtonsSaved } from "./settings-bus";
 
@@ -66,6 +66,8 @@ export function installPromptPills(client: PluginClientContext) {
     sending.add(key);
     pills.get(key)?.registration.update({ disabled: true });
     try {
+      // Armed first, so the daemon knows the turn this prompt starts is the one to watch.
+      if (button.archiveWhenDone) await client.rpc(armArchiveRpc, { agentId });
       await paseo.agents.ref(agentId).send(button.prompt);
     } catch (error) {
       console.error(`prompt-buttons: sending "${button.label}" failed`, error);
