@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [`pdf-viewer`](plugins/pdf-viewer/OVERVIEW.md) | Opens PDFs in the file tab when you click them in **Files** | Paseo 0.13+ on the daemon and the app |
 | [`active-projects`](plugins/active-projects/OVERVIEW.md) | A sidebar view that lists only projects with open chats or agents, across all hosts | Paseo 0.16+ on the daemon and the app |
-| [`prompt-buttons`](plugins/prompt-buttons/OVERVIEW.md) | Your own composer pills: label, icon and prompt each, for every chat or only chosen projects. Finish archives the chat once it reports it is done | Paseo 0.19+ on the daemon and the app |
+| [`prompt-buttons`](plugins/prompt-buttons/OVERVIEW.md) | Your own composer pills: label, icon and prompt each, for every chat or only chosen projects. Finish archives the chat, and its workspace when that was the last open chat, once a reply reports it is done | Paseo 0.19+ on the daemon and the app |
 | [`scheduled-send`](plugins/scheduled-send/OVERVIEW.md) | A **Send later** pill that sends a chat message at a chosen time, from the daemon, so it goes out while your computer sleeps | Paseo 0.15+ on the daemon and the app |
 | [`chat-summary`](plugins/chat-summary/OVERVIEW.md) | A header button that opens a small window and, only when you press **Summarise**, has Codex summarise the chat on screen: goal, done, open, next | Paseo 0.19+ on the daemon and the app; Codex on the chat's host or a host you choose |
 
