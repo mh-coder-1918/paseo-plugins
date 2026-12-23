@@ -3,7 +3,7 @@ import { usePaseo, useSettings } from "@getpaseo/plugin/client";
 import { ScrollView, TextInput } from "@getpaseo/plugin/client/ui";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { FINISH_BUTTON, type PromptButton, promptButtonsSettings } from "../shared/settings";
+import { ARCHIVE_YES, FINISH_BUTTON, type PromptButton, promptButtonsSettings } from "../shared/settings";
 import { IconPicker } from "./icon-picker";
 import { publishSavedButtons } from "./settings-bus";
 import { Chip, Field, type Palette, StoredIcon, TextButton } from "./ui-atoms";
@@ -17,7 +17,14 @@ interface Project {
 
 function newButton(): PromptButton {
   const id = `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  return { id, label: "New button", icon: "MessageSquarePlus", prompt: "", scope: { kind: "global" } };
+  return {
+    id,
+    label: "New button",
+    icon: "MessageSquarePlus",
+    prompt: "",
+    scope: { kind: "global" },
+    archiveWhenDone: false,
+  };
 }
 
 function sameButtons(a: readonly PromptButton[], b: readonly PromptButton[]): boolean {
@@ -152,6 +159,28 @@ function ButtonCard({
             onPress={() => onChange({ ...button, scope: { kind: "projects", projectIds: chosen } })}
           />
         </View>
+      </Field>
+
+      <Field label="After the chat answers" palette={palette}>
+        <View style={{ flexDirection: "row", gap: 6 }}>
+          <Chip
+            label="Keep it open"
+            selected={!button.archiveWhenDone}
+            palette={palette}
+            onPress={() => onChange({ ...button, archiveWhenDone: false })}
+          />
+          <Chip
+            label="Archive it"
+            selected={button.archiveWhenDone}
+            palette={palette}
+            onPress={() => onChange({ ...button, archiveWhenDone: true })}
+          />
+        </View>
+        {button.archiveWhenDone && !button.prompt.includes(ARCHIVE_YES) ? (
+          <Text style={{ color: palette.foregroundMuted, fontSize: 12 }}>
+            Only archived when the reply ends with the line "{ARCHIVE_YES}". Ask for it in the prompt.
+          </Text>
+        ) : null}
       </Field>
 
       {button.scope.kind === "projects" ? (
